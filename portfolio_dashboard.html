@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Dashboard — NEPSE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg-app: #F4F6FB;
+    --bg-sidebar: #121A3D;
+    --bg-sidebar-hover: #1C2654;
+    --bg-sidebar-active: #2A3570;
+    --bg-card: #FFFFFF;
+    --bg-card-alt: #F8F9FD;
+    --ink-900: #14172B;
+    --ink-700: #454A63;
+    --ink-500: #767C99;
+    --ink-300: #C2C6DA;
+    --border: #E4E7F2;
+    --border-strong: #D2D6EA;
+
+    --primary: #2D4FE0;
+    --primary-dark: #1E38AD;
+    --primary-soft: #E8EDFC;
+
+    --teal: #0E9F7E;
+    --teal-soft: #E3F8F0;
+    --teal-dark: #086B55;
+
+    --coral: #E5484D;
+    --coral-soft: #FDECEC;
+    --coral-dark: #A82A2E;
+
+    --amber: #F5A524;
+    --amber-soft: #FEF3DE;
+    --amber-dark: #9A6500;
+
+    --violet: #7C5CFF;
+    --violet-soft: #EFEBFF;
+    --violet-dark: #4B33B8;
+
+    --pink: #E54D9F;
+    --pink-soft: #FCEAF4;
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg-app);
+    color: var(--ink-900);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--primary); text-decoration: none; }
+
+  /* ===================== Layout ===================== */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--bg-sidebar);
+    color: #fff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 22px;
+  }
+  .brand-mark {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--primary), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px; color: #fff;
+    flex-shrink: 0;
+  }
+  .brand-text .t1 { font-size: 14px; font-weight: 700; color: #fff; margin: 0; }
+  .brand-text .t2 { font-size: 10.5px; color: #8A91C4; margin: 1px 0 0; letter-spacing: 0.04em; }
+
+  .nav-section-label {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6C74AC;
+    padding: 16px 12px 6px;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: #C7CCEC;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
+  .nav-item.active { background: var(--bg-sidebar-active); color: #fff; }
+  .nav-item .nav-ic {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-item .nav-ic svg { width: 17px; height: 17px; }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 14px 12px 4px;
+    border-top: 1px solid #232D5C;
+    font-size: 11px;
+    color: #6C74AC;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 26px 32px 60px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topbar-title h1 {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .topbar-title p { margin: 0; font-size: 12.5px; color: var(--ink-500); }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===================== Buttons / inputs ===================== */
+  button {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background 0.12s, transform 0.05s, border-color 0.12s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid var(--primary);
+    padding: 10px 16px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost {
+    background: #fff;
+    color: var(--ink-700);
+    border: 1px solid var(--border-strong);
+    padding: 10px 14px;
+  }
+  .btn-ghost:hover { background: var(--bg-card-alt); }
+  .btn-danger-text { background: none; border: none; color: var(--coral); padding: 8px 0; font-size: 13px; font-weight: 600; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+  select, input, textarea {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink-900);
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    height: 38px;
+  }
+  textarea { height: auto; min-height: 70px; resize: vertical; }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  label.field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-500);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .field { margin-bottom: 14px; }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* ===================== Cards ===================== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-900);
+    margin: 0 0 4px;
+  }
+  .card-sub { font-size: 11.5px; color: var(--ink-500); margin: 0 0 16px; }
+
+  /* ===================== Metric tiles ===================== */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .metric-tile {
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+  .metric-tile .m-label { font-size: 11.5px; opacity: 0.85; margin: 0 0 8px; font-weight: 600; }
+  .metric-tile .m-value { font-family: var(--font-mono); font-size: 21px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .metric-tile .m-icon { position: absolute; top: 14px; right: 14px; opacity: 0.35; }
+  .metric-tile .m-icon svg { width: 26px; height: 26px; }
+  .tile-blue { background: linear-gradient(135deg, #2D4FE0, #1E38AD); }
+  .tile-teal { background: linear-gradient(135deg, #11B48A, #086B55); }
+  .tile-coral { background: linear-gradient(135deg, #F0626B, #C32A38); }
+  .tile-violet { background: linear-gradient(135deg, #8B6CFF, #5337C9); }
+  .tile-amber { background: linear-gradient(135deg, #F5B941, #C97D0B); }
+  .tile-slate { background: linear-gradient(135deg, #5B6480, #353C56); }
+  .metric-tile.flat {
+    color: var(--ink-900);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .metric-tile.flat .m-label { color: var(--ink-500); opacity: 1; }
+  .metric-tile.flat .m-icon { opacity: 1; }
+
+  .pos { color: var(--teal-dark); }
+  .neg { color: var(--coral-dark); }
+  .pos-bg { background: var(--teal-soft); color: var(--teal-dark); }
+  .neg-bg { background: var(--coral-soft); color: var(--coral-dark); }
+
+  /* ===================== Panel rows ===================== */
+  .panel-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 22px; }
+  .panel-row.thirds { grid-template-columns: 1fr 1fr 1fr; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 11.5px; color: var(--ink-700); }
+  .legend-swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  /* ===================== Table ===================== */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: right; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.03em; color: var(--ink-500); padding: 0 10px 11px; border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th.left { text-align: left; }
+  tbody td {
+    padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right;
+    white-space: nowrap; font-family: var(--font-mono); font-size: 12.5px;
+  }
+  tbody td.left { text-align: left; font-family: var(--font-sans); }
+  tbody tr { cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--bg-card-alt); }
+  .sym-badge { font-weight: 700; font-family: var(--font-sans); color: var(--primary-dark); }
+  .holder-tag { font-family: var(--font-sans); font-size: 11.5px; color: var(--ink-700); }
+  .sector-pill {
+    font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; color: var(--violet-dark);
+    background: var(--violet-soft); padding: 3px 9px; border-radius: 20px; display: inline-block;
+  }
+  .empty-row td { text-align: center; color: var(--ink-500); font-family: var(--font-sans); padding: 48px 0; }
+
+  .table-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .table-controls { display: flex; gap: 8px; align-items: center; }
+
+  /* ===================== Holder cards ===================== */
+  .holder-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .holder-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 16px; background: var(--bg-card-alt); }
+  .holder-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .holder-name { font-weight: 700; font-size: 13px; margin: 0; }
+  .holder-meta { font-size: 11px; color: var(--ink-500); margin: 1px 0 0; }
+  .holder-stat-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3.5px 0; font-family: var(--font-mono); }
+  .holder-stat-row .lbl { color: var(--ink-500); font-family: var(--font-sans); }
+
+  /* ===================== Modal ===================== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15, 18, 38, 0.55);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: var(--radius-lg); padding: 26px 26px 22px;
+    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal-card.wide { max-width: 600px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-head h2 { font-size: 18px; font-weight: 700; margin: 0; }
+  .modal-close { background: none; border: none; cursor: pointer; color: var(--ink-500); font-size: 20px; line-height: 1; padding: 4px; }
+  .form-error {
+    background: var(--coral-soft); color: var(--coral-dark); font-size: 12px; padding: 9px 12px;
+    border-radius: var(--radius-sm); margin-bottom: 14px; display: none;
+  }
+  .form-success {
+    background: var(--teal-soft); color: var(--teal-dark); font-size: 12px; padding: 9px 12px;
+    border-radius: var(--radius-sm); margin-bottom: 14px; display: none;
+  }
+  .modal-footer { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .section-divider { border-top: 1px solid var(--border); margin: 16px 0; padding-top: 16px; }
+  .subsection-label { font-size: 11.5px; font-weight: 700; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 12px; }
+
+  /* ===================== Profile page ===================== */
+  .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  .profile-card { text-align: center; padding: 28px 20px; }
+  .profile-avatar {
+    width: 86px; height: 86px; border-radius: 50%; margin: 0 auto 14px;
+    background: linear-gradient(135deg, var(--primary), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; color: #fff;
+  }
+  .profile-card h2 { font-size: 16px; margin: 0 0 2px; }
+  .profile-card .role { font-size: 12.5px; color: var(--ink-500); margin: 0 0 14px; }
+  .profile-info-row {
+    display: flex; justify-content: space-between; padding: 9px 0;
+    border-top: 1px solid var(--border); font-size: 12.5px; text-align: left;
+  }
+  .profile-info-row .lbl { color: var(--ink-500); }
+  .profile-info-row .val { font-weight: 600; text-align: right; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .info-block { padding: 16px 18px; }
+  .info-block-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 0 0 14px; }
+  .info-block-title .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .info-line { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .info-line:last-child { border-bottom: none; }
+  .info-line .lbl { color: var(--ink-500); }
+  .info-line .val { font-weight: 600; text-align: right; max-width: 60%; word-break: break-word; }
+
+  /* ===================== Transactions page ===================== */
+  .txn-type-pill {
+    font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; text-transform: uppercase;
+  }
+
+  /* ===================== Misc ===================== */
+  .footnote { margin-top: 8px; font-size: 12px; color: var(--ink-500); text-align: center; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .scrollx { overflow-x: auto; }
+  .empty-hint {
+    text-align: center; padding: 40px 20px; color: var(--ink-500); font-size: 13px;
+  }
+  .empty-hint .ic { margin-bottom: 10px; opacity: 0.5; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  @media (max-width: 1100px) {
+    .metric-grid { grid-template-columns: repeat(3, 1fr); }
+    .panel-row, .panel-row.thirds { grid-template-columns: 1fr; }
+    .profile-layout { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; overflow-x: auto; padding: 12px; }
+    .brand { display: none; }
+    .nav-section-label { display: none; }
+    .nav-item { white-space: nowrap; }
+    .main { padding: 18px 14px 50px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ===================== Sidebar ===================== -->
+  <nav class="sidebar" aria-label="Dashboard navigation">
+    <div class="brand">
+      <div class="brand-mark">PP</div>
+      <div class="brand-text">
+        <p class="t1">Portfolio Desk</p>
+        <p class="t2">NEPSE &middot; NPR</p>
+      </div>
+    </div>
+
+    <p class="nav-section-label">Overview</p>
+    <div class="nav-item active" data-view="dashboard">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+      Dashboard
+    </div>
+    <div class="nav-item" data-view="analysis">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 4 8-8"/><path d="M21 6h-6v6"/></svg></span>
+      Analysis
+    </div>
+
+    <p class="nav-section-label">Records</p>
+    <div class="nav-item" data-view="holdings">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 3v6h6"/></svg></span>
+      Holdings
+    </div>
+    <div class="nav-item" data-view="transactions">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10h14M7 10l4-4M7 10l4 4M17 14H3M17 14l-4-4M17 14l-4 4"/></svg></span>
+      Transactions
+    </div>
+    <div class="nav-item" data-view="holders">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M16 13.5c2.6.2 4.5 2 4.5 5"/></svg></span>
+      Holders
+    </div>
+
+    <p class="nav-section-label">Account</p>
+    <div class="nav-item" data-view="profile">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+      My profile
+    </div>
+    <div class="nav-item" data-view="data">
+      <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
+      Data &amp; backup
+    </div>
+
+    <div class="sidebar-foot">Saved locally in this browser</div>
+  </nav>
+
+  <!-- ===================== Main ===================== -->
+  <main class="main">
+
+    <!-- ===================== DASHBOARD VIEW ===================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1 id="dash-greeting">Portfolio dashboard</h1>
+          <p>Live snapshot across every holder name, updated as you edit holdings</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="holder-filter" aria-label="Filter by holder"></select>
+          <button class="btn-primary" id="add-btn-dash">+ Add holding</button>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="metric-grid"></div>
+
+      <div class="panel-row">
+        <div class="card">
+          <p class="card-title">Value by holder</p>
+          <p class="card-sub">Invested capital vs. current market value, per name</p>
+          <div style="position:relative; height:230px;">
+            <canvas id="holderChart" role="img" aria-label="Bar chart comparing invested amount and current value by holder name"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <p class="card-title">Sector allocation</p>
+          <p class="card-sub">Where current value is concentrated</p>
+          <div style="position:relative; height:190px;">
+            <canvas id="sectorChart" role="img" aria-label="Donut chart showing portfolio allocation by sector"></canvas>
+          </div>
+          <div class="legend-row" id="sector-legend"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="table-header-row">
+          <div>
+            <p class="card-title" style="margin-bottom:0;">Holdings</p>
+            <p class="card-sub" style="margin-bottom:0;">Click a row to edit</p>
+          </div>
+          <div class="table-controls">
+            <label class="visually-hidden" for="sort-select">Sort holdings</label>
+            <select id="sort-select">
+              <option value="value-desc">Sort: value, high to low</option>
+              <option value="gain-desc">Sort: gain %, high to low</option>
+              <option value="gain-asc">Sort: gain %, low to high</option>
+              <option value="name">Sort: symbol, A to Z</option>
+              <option value="holder">Sort: holder name</option>
+            </select>
+          </div>
+        </div>
+        <div class="scrollx">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Symbol</th>
+                <th class="left">Holder</th>
+                <th class="left">Sector</th>
+                <th>Qty</th>
+                <th>Avg buy</th>
+                <th>Current</th>
+                <th>Invested</th>
+                <th>Value</th>
+                <th>Gain / loss</th>
+                <th>Return</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ANALYSIS VIEW ===================== -->
+    <section class="view" id="view-analysis">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>Portfolio analysis</h1>
+          <p>Concentration, risk, and performance detail</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="holder-filter-2" aria-label="Filter by holder"></select>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="risk-metric-grid" style="grid-template-columns: repeat(4,1fr);"></div>
+
+      <div class="panel-row">
+        <div class="card">
+          <p class="card-title">Top gainers &amp; losers</p>
+          <p class="card-sub">Unrealized return by position</p>
+          <div style="position:relative; height:240px;">
+            <canvas id="gainLossChart" role="img" aria-label="Horizontal bar chart of gain and loss percentage by holding"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <p class="card-title">Cost vs. current value</p>
+          <p class="card-sub">Above the dashed line means a gain</p>
+          <div style="position:relative; height:240px;">
+            <canvas id="costValueChart" role="img" aria-label="Scatter chart comparing cost basis to current value per holding"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="card">
+          <p class="card-title">Concentration by holding</p>
+          <p class="card-sub">Share of total portfolio value per position</p>
+          <div style="position:relative; height:240px;">
+            <canvas id="concentrationChart" role="img" aria-label="Bar chart showing each holding's percentage share of total portfolio value"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <p class="card-title">Realized vs unrealized gain</p>
+          <p class="card-sub">Closed-out profit from sales vs. paper gains on current holdings</p>
+          <div style="position:relative; height:240px;">
+            <canvas id="realizedChart" role="img" aria-label="Doughnut chart comparing realized gains from sales to unrealized gains on current holdings"></canvas>
+          </div>
+          <div class="legend-row" id="realized-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HOLDINGS VIEW (full table + actions) ===================== -->
+    <section class="view" id="view-holdings">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>Holdings register</h1>
+          <p>Every open position, across every holder</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-primary" id="add-btn-holdings">+ Add holding</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="scrollx">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Symbol</th>
+                <th class="left">Holder</th>
+                <th class="left">Sector</th>
+                <th>Qty</th>
+                <th>Avg buy</th>
+                <th>Current</th>
+                <th>Invested</th>
+                <th>Value</th>
+                <th>Gain / loss</th>
+                <th>Return</th>
+              </tr>
+            </thead>
+            <tbody id="table-body-2"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TRANSACTIONS VIEW ===================== -->
+    <section class="view" id="view-transactions">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>Transaction log</h1>
+          <p>Buy, sell, dividend, and bonus share records</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-primary" id="add-txn-btn">+ Log transaction</button>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="txn-metric-grid" style="grid-template-columns: repeat(4,1fr); margin-bottom:18px;"></div>
+
+      <div class="card">
+        <div class="scrollx">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Date</th>
+                <th class="left">Type</th>
+                <th class="left">Symbol</th>
+                <th class="left">Holder</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Amount</th>
+                <th class="left">Note</th>
+              </tr>
+            </thead>
+            <tbody id="txn-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HOLDERS VIEW ===================== -->
+    <section class="view" id="view-holders">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>Holder summary</h1>
+          <p>Portfolio breakdown for every name shares are held under</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="holder-grid" id="holder-summary-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PROFILE VIEW ===================== -->
+    <section class="view" id="view-profile">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>My profile</h1>
+          <p>Personal, DEMAT, and bank details for your account</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-primary" id="edit-profile-btn">Edit profile</button>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <div class="card profile-card">
+          <div class="profile-avatar" id="profile-avatar">PP</div>
+          <h2 id="profile-name">—</h2>
+          <p class="role" id="profile-role">—</p>
+          <div class="profile-info-row"><span class="lbl">Mobile</span><span class="val" id="pv-mobile">—</span></div>
+          <div class="profile-info-row"><span class="lbl">Email</span><span class="val" id="pv-email">—</span></div>
+          <div class="profile-info-row"><span class="lbl">PAN</span><span class="val" id="pv-pan">—</span></div>
+        </div>
+
+        <div class="info-grid">
+          <div class="card info-block">
+            <p class="info-block-title"><span class="dot" style="background:var(--primary);"></span>Personal information</p>
+            <div class="info-line"><span class="lbl">Full name</span><span class="val" id="pv-fullname">—</span></div>
+            <div class="info-line"><span class="lbl">Address</span><span class="val" id="pv-address">—</span></div>
+            <div class="info-line"><span class="lbl">Citizenship no.</span><span class="val" id="pv-citizenship">—</span></div>
+            <div class="info-line"><span class="lbl">PAN number</span><span class="val" id="pv-pan2">—</span></div>
+            <div class="info-line"><span class="lbl">Mobile</span><span class="val" id="pv-mobile2">—</span></div>
+            <div class="info-line"><span class="lbl">Email</span><span class="val" id="pv-email2">—</span></div>
+          </div>
+
+          <div class="card info-block">
+            <p class="info-block-title"><span class="dot" style="background:var(--violet);"></span>DEMAT &amp; broker</p>
+            <div class="info-line"><span class="lbl">BOID / DEMAT no.</span><span class="val" id="pv-boid">—</span></div>
+            <div class="info-line"><span class="lbl">Depository participant</span><span class="val" id="pv-dp">—</span></div>
+            <div class="info-line"><span class="lbl">Broker name</span><span class="val" id="pv-broker">—</span></div>
+            <div class="info-line"><span class="lbl">Broker code</span><span class="val" id="pv-brokercode">—</span></div>
+            <div class="info-line"><span class="lbl">Meroshare username</span><span class="val" id="pv-meroshare">—</span></div>
+            <div class="info-line"><span class="lbl">CRN number</span><span class="val" id="pv-crn">—</span></div>
+          </div>
+
+          <div class="card info-block">
+            <p class="info-block-title"><span class="dot" style="background:var(--teal);"></span>Bank for share proceeds</p>
+            <div class="info-line"><span class="lbl">Bank name</span><span class="val" id="pv-bankname">—</span></div>
+            <div class="info-line"><span class="lbl">Branch</span><span class="val" id="pv-bankbranch">—</span></div>
+            <div class="info-line"><span class="lbl">Account number</span><span class="val" id="pv-bankacc">—</span></div>
+            <div class="info-line"><span class="lbl">Account name</span><span class="val" id="pv-bankaccname">—</span></div>
+          </div>
+
+          <div class="card info-block">
+            <p class="info-block-title"><span class="dot" style="background:var(--amber);"></span>Notes</p>
+            <p style="font-size:12.5px; color:var(--ink-700); white-space:pre-wrap; margin:0;" id="pv-notes">No notes added yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DATA & BACKUP VIEW ===================== -->
+    <section class="view" id="view-data">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h1>Data &amp; backup</h1>
+          <p>Your records live only in this browser — back them up regularly</p>
+        </div>
+      </div>
+      <div class="panel-row">
+        <div class="card">
+          <p class="card-title">Export your data</p>
+          <p class="card-sub">Download holdings and transactions as CSV files you can store, email to yourself, or open in Excel.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-ghost" id="export-holdings-btn">Export holdings CSV</button>
+            <button class="btn-ghost" id="export-txn-btn">Export transactions CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <p class="card-title">Import holdings</p>
+          <p class="card-sub">Add holdings in bulk from a CSV file (columns: holder, relationship, symbol, sector, qty, buyPrice, curPrice, date, note).</p>
+          <button class="btn-ghost" id="import-btn">Choose CSV file</button>
+          <input type="file" id="import-file" accept=".csv" style="display:none;" />
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-title">About this dashboard</p>
+        <p class="card-sub" style="margin-bottom:0;">All data — holdings, transactions, and your profile — is stored only in this browser's local storage on this device. Nothing is sent to a server. Clearing your browser data will erase it, so export a CSV backup after major updates.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== HOLDING MODAL ===================== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modal-title">Add holding</h2>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="holding-form">
+      <div class="field">
+        <label class="field-label" for="f-holder">Holder name</label>
+        <input list="holder-options" id="f-holder" placeholder="e.g. Prakash Paudel" required style="width:100%;" />
+        <datalist id="holder-options"></datalist>
+      </div>
+      <div class="field">
+        <label class="field-label" for="f-relationship">Relationship to you</label>
+        <select id="f-relationship" style="width:100%;">
+          <option value="Self">Self</option>
+          <option value="Spouse">Spouse</option>
+          <option value="Child">Child</option>
+          <option value="Parent">Parent</option>
+          <option value="Sibling">Sibling</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="f-symbol">Company symbol</label>
+          <input id="f-symbol" placeholder="e.g. NABIL" required style="width:100%; text-transform:uppercase;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-sector">Sector</label>
+          <select id="f-sector" style="width:100%;">
+            <option>Commercial bank</option>
+            <option>Development bank</option>
+            <option>Finance</option>
+            <option>Microfinance</option>
+            <option>Life insurance</option>
+            <option>Non-life insurance</option>
+            <option>Hydropower</option>
+            <option>Hotels &amp; tourism</option>
+            <option>Manufacturing</option>
+            <option>Investment</option>
+            <option>Mutual fund</option>
+            <option>Others</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="f-qty">Quantity (units)</label>
+          <input id="f-qty" type="number" min="0" step="1" placeholder="100" required style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-buyprice">Avg buy price (NPR)</label>
+          <input id="f-buyprice" type="number" min="0" step="0.01" placeholder="450.00" required style="width:100%;" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="f-curprice">Current price (NPR)</label>
+          <input id="f-curprice" type="number" min="0" step="0.01" placeholder="510.00" required style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-date">Purchase date</label>
+          <input id="f-date" type="date" style="width:100%;" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="f-note">Broker / DEMAT note (optional)</label>
+        <input id="f-note" placeholder="e.g. DEMAT via XYZ broker" style="width:100%;" />
+      </div>
+      <div class="form-error" id="form-error"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger-text" id="delete-btn" style="display:none;">Delete holding</button>
+        <div style="flex:1;"></div>
+        <button type="button" class="btn-ghost" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn-primary" id="save-btn">Save holding</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== TRANSACTION MODAL ===================== -->
+<div class="modal-overlay" id="txn-modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Log transaction</h2>
+      <button class="modal-close" id="txn-modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="txn-form">
+      <div class="field">
+        <label class="field-label" for="t-type">Transaction type</label>
+        <select id="t-type" style="width:100%;">
+          <option value="Buy">Buy</option>
+          <option value="Sell">Sell</option>
+          <option value="Dividend">Cash dividend</option>
+          <option value="Bonus">Bonus share</option>
+        </select>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="t-holder">Holder name</label>
+          <input list="holder-options" id="t-holder" placeholder="e.g. Prakash Paudel" required style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="t-symbol">Symbol</label>
+          <input id="t-symbol" placeholder="e.g. NABIL" required style="width:100%; text-transform:uppercase;" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="t-qty">Quantity (units)</label>
+          <input id="t-qty" type="number" min="0" step="1" placeholder="50" style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="t-price" id="t-price-label">Price per unit (NPR)</label>
+          <input id="t-price" type="number" min="0" step="0.01" placeholder="500.00" style="width:100%;" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="t-date">Date</label>
+          <input id="t-date" type="date" style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="t-amount">Total amount (NPR, optional override)</label>
+          <input id="t-amount" type="number" min="0" step="0.01" placeholder="Auto-calculated" style="width:100%;" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="t-note">Note (optional)</label>
+        <input id="t-note" placeholder="e.g. Settled via broker XYZ" style="width:100%;" />
+      </div>
+      <div class="form-error" id="txn-form-error"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-danger-text" id="txn-delete-btn" style="display:none;">Delete</button>
+        <div style="flex:1;"></div>
+        <button type="button" class="btn-ghost" id="txn-cancel-btn">Cancel</button>
+        <button type="submit" class="btn-primary" id="txn-save-btn">Save transaction</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== PROFILE MODAL ===================== -->
+<div class="modal-overlay" id="profile-modal-overlay">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2>Edit profile</h2>
+      <button class="modal-close" id="profile-modal-close" aria-label="Close">&times;</button>
+    </div>
+    <form id="profile-form">
+      <p class="subsection-label">Personal information</p>
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="p-fullname">Full name</label>
+          <input id="p-fullname" placeholder="Prakash Paudel" style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="p-role">Designation</label>
+          <input id="p-role" placeholder="Head of Transaction Banking Sales and Business" style="width:100%;" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="p-address">Address</label>
+        <input id="p-address" placeholder="Kathmandu, Nepal" style="width:100%;" />
+      </div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label class="field-label" for="p-mobile">Mobile number</label>
+          <input id="p-mobile" placeholder="98XXXXXXXX" style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="p-email">Email</label>
+          <input id="p-email" type="email" placeholder="name@email.com" style="width:100%;" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="p-citizenship">Citizenship number</label>
+          <input id="p-citizenship" placeholder="XX-XX-XX-XXXXX" style="width:100%;" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="p-pan">PAN number</label>
+        <input id="p-pan" placeholder="XXXXXXXXX" style="width:100%; max-width:240px;" />
+      </div>
+
+      <div class="section-divider">
+        <p class="subsection-label">DEMAT &amp; broker details</p>
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="p-boid">BOID / DEMAT number</label>
+            <input id="p-boid" placeholder="13XXXXXXXXXXXXX" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-dp">Depository participant (DP)</label>
+            <input id="p-dp" placeholder="e.g. Global IME Capital" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="p-broker">Broker name</label>
+            <input id="p-broker" placeholder="e.g. ABC Securities" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-brokercode">Broker code</label>
+            <input id="p-brokercode" placeholder="e.g. 45" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="p-meroshare">Meroshare username</label>
+            <input id="p-meroshare" placeholder="Meroshare login ID" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-crn">CRN number</label>
+            <input id="p-crn" placeholder="CRN" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <p class="subsection-label">Bank for share proceeds</p>
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="p-bankname">Bank name</label>
+            <input id="p-bankname" placeholder="e.g. Global IME Bank" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-bankbranch">Branch</label>
+            <input id="p-bankbranch" placeholder="e.g. New Baneshwor" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label class="field-label" for="p-bankacc">Account number</label>
+            <input id="p-bankacc" placeholder="Account number" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="p-bankaccname">Account holder name</label>
+            <input id="p-bankaccname" placeholder="As per bank records" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <p class="subsection-label">Notes</p>
+        <div class="field">
+          <textarea id="p-notes" placeholder="Anything else worth remembering about your account or holdings" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <div class="form-success" id="profile-form-success">Profile saved.</div>
+      <div class="modal-footer">
+        <div style="flex:1;"></div>
+        <button type="button" class="btn-ghost" id="profile-cancel-btn">Cancel</button>
+        <button type="submit" class="btn-primary" id="profile-save-btn">Save profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* ===================== Storage keys ===================== */
+  var KEY_HOLDINGS = 'nepse_dash_holdings_v2';
+  var KEY_TXN = 'nepse_dash_transactions_v2';
+  var KEY_PROFILE = 'nepse_dash_profile_v2';
+
+  var holdings = [];
+  var transactions = [];
+  var profile = {};
+  var editingId = null;
+  var editingTxnId = null;
+  var charts = {};
+
+  var PALETTE = ['#2D4FE0','#0E9F7E','#E5484D','#7C5CFF','#F5A524','#E54D9F','#454A63','#0EA5C4'];
+  var AVATAR_COLORS = ['#2D4FE0','#0E9F7E','#E5484D','#7C5CFF','#F5A524','#E54D9F'];
+
+  /* ===================== Helpers ===================== */
+  function fmtNPR(n) {
+    if (n === null || n === undefined || isNaN(n)) return 'Rs 0';
+    var sign = n < 0 ? '-' : '';
+    return sign + 'Rs ' + Math.abs(Math.round(n)).toLocaleString('en-IN');
+  }
+  function fmtPct(n) {
+    if (n === null || n === undefined || isNaN(n)) return '0.0%';
+    return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+  }
+  function uid(prefix) { return (prefix||'id') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function todayISO() { return new Date().toISOString().slice(0,10); }
+
+  /* ===================== Sample data (first run only) ===================== */
+  function sampleHoldings() {
+    return [
+      { id: uid('h'), holder: 'Prakash Paudel', relationship: 'Self', symbol: 'NABIL', sector: 'Commercial bank', qty: 200, buyPrice: 720, curPrice: 790, date: '2024-03-12', note: '' },
+      { id: uid('h'), holder: 'Prakash Paudel', relationship: 'Self', symbol: 'NICA', sector: 'Commercial bank', qty: 150, buyPrice: 480, curPrice: 455, date: '2024-06-02', note: '' },
+      { id: uid('h'), holder: 'Sunita Paudel', relationship: 'Spouse', symbol: 'NLIC', sector: 'Life insurance', qty: 100, buyPrice: 950, curPrice: 1080, date: '2023-11-20', note: '' },
+      { id: uid('h'), holder: 'Sunita Paudel', relationship: 'Spouse', symbol: 'UPPER', sector: 'Hydropower', qty: 300, buyPrice: 280, curPrice: 310, date: '2024-01-15', note: '' }
+    ];
+  }
+  function sampleTxns() {
+    return [
+      { id: uid('t'), date: '2024-03-12', type: 'Buy', symbol: 'NABIL', holder: 'Prakash Paudel', qty: 200, price: 720, amount: 144000, note: 'Initial purchase' },
+      { id: uid('t'), date: '2024-06-02', type: 'Buy', symbol: 'NICA', holder: 'Prakash Paudel', qty: 150, price: 480, amount: 72000, note: '' }
+    ];
+  }
+
+  /* ===================== Load / save ===================== */
+  function loadAll() {
+    try {
+      var rawH = localStorage.getItem(KEY_HOLDINGS);
+      holdings = rawH ? JSON.parse(rawH) : sampleHoldings();
+      if (!rawH) saveHoldings();
+    } catch (e) { holdings = []; }
+
+    try {
+      var rawT = localStorage.getItem(KEY_TXN);
+      transactions = rawT ? JSON.parse(rawT) : sampleTxns();
+      if (!rawT) saveTxns();
+    } catch (e) { transactions = []; }
+
+    try {
+      var rawP = localStorage.getItem(KEY_PROFILE);
+      profile = rawP ? JSON.parse(rawP) : {};
+    } catch (e) { profile = {}; }
+  }
+  function saveHoldings() { try { localStorage.setItem(KEY_HOLDINGS, JSON.stringify(holdings)); } catch(e) { console.error(e); } }
+  function saveTxns() { try { localStorage.setItem(KEY_TXN, JSON.stringify(transactions)); } catch(e) { console.error(e); } }
+  function saveProfile() { try { localStorage.setItem(KEY_PROFILE, JSON.stringify(profile)); } catch(e) { console.error(e); } }
+
+  /* ===================== Computations ===================== */
+  function computeRow(h) {
+    var cost = h.qty * h.buyPrice;
+    var value = h.qty * h.curPrice;
+    var gain = value - cost;
+    var gainPct = cost > 0 ? (gain / cost) * 100 : 0;
+    return Object.assign({}, h, { cost: cost, value: value, gain: gain, gainPct: gainPct });
+  }
+  function getHolderList() {
+    var set = {};
+    holdings.forEach(function(h) { set[h.holder] = true; });
+    transactions.forEach(function(t) { if (t.holder) set[t.holder] = true; });
+    return Object.keys(set).sort();
+  }
+  function getActiveFilterValue() {
+    var dash = document.getElementById('holder-filter');
+    return dash ? dash.value : 'ALL';
+  }
+  function getFilteredRows(filterVal) {
+    var rows = holdings.map(computeRow);
+    if (filterVal && filterVal !== 'ALL') rows = rows.filter(function(r) { return r.holder === filterVal; });
+    return rows;
+  }
+  function sortRows(rows, mode) {
+    var copy = rows.slice();
+    if (mode === 'value-desc') copy.sort(function(a,b){ return b.value - a.value; });
+    else if (mode === 'gain-desc') copy.sort(function(a,b){ return b.gainPct - a.gainPct; });
+    else if (mode === 'gain-asc') copy.sort(function(a,b){ return a.gainPct - b.gainPct; });
+    else if (mode === 'name') copy.sort(function(a,b){ return a.symbol.localeCompare(b.symbol); });
+    else if (mode === 'holder') copy.sort(function(a,b){ return a.holder.localeCompare(b.holder); });
+    return copy;
+  }
+  function realizedGainTotal() {
+    var total = 0;
+    transactions.filter(function(t){ return t.type === 'Sell'; }).forEach(function(t) {
+      var matching = holdings.filter(function(h){ return h.symbol === t.symbol && h.holder === t.holder; });
+      var avgBuy = matching.length ? matching[0].buyPrice : t.price;
+      total += (t.price - avgBuy) * t.qty;
+    });
+    return total;
+  }
+  function dividendTotal() {
+    return transactions.filter(function(t){ return t.type === 'Dividend'; }).reduce(function(s,t){ return s + (t.amount||0); }, 0);
+  }
+
+  /* ===================== Navigation ===================== */
+  function switchView(view) {
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function(el) {
+      el.classList.toggle('active', el.getAttribute('data-view') === view);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function(el) {
+      el.classList.toggle('active', el.id === 'view-' + view);
+    });
+    if (view === 'analysis') renderAnalysisView();
+    if (view === 'holdings') renderHoldingsView();
+    if (view === 'transactions') renderTransactionsView();
+    if (view === 'holders') renderHolderSummary();
+    if (view === 'profile') renderProfileView();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function(el) {
+    el.addEventListener('click', function() { switchView(el.getAttribute('data-view')); });
+  });
+
+  /* ===================== Holder filter dropdowns + datalist ===================== */
+  function renderHolderFilters() {
+    var holders = getHolderList();
+    ['holder-filter', 'holder-filter-2'].forEach(function(id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      var current = sel.value || 'ALL';
+      var html = '<option value="ALL">All holders</option>';
+      holders.forEach(function(h) { html += '<option value="' + escHtml(h) + '">' + escHtml(h) + '</option>'; });
+      sel.innerHTML = html;
+      if (holders.indexOf(current) > -1 || current === 'ALL') sel.value = current;
+    });
+    var dl = document.getElementById('holder-options');
+    if (dl) dl.innerHTML = holders.map(function(h){ return '<option value="' + escHtml(h) + '">'; }).join('');
+  }
+
+  /* ===================== Dashboard view ===================== */
+  function metricTile(label, value, cls, iconPath) {
+    return '<div class="metric-tile ' + cls + '">' +
+      '<p class="m-label">' + label + '</p><p class="m-value">' + value + '</p>' +
+      '<span class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + iconPath + '</svg></span>' +
+      '</div>';
+  }
+
+  function renderMetrics() {
+    var filterVal = getActiveFilterValue();
+    var rows = getFilteredRows(filterVal);
+    var totalCost = rows.reduce(function(s,r){ return s + r.cost; }, 0);
+    var totalValue = rows.reduce(function(s,r){ return s + r.value; }, 0);
+    var totalGain = totalValue - totalCost;
+    var totalGainPct = totalCost > 0 ? (totalGain/totalCost)*100 : 0;
+    var holderCount = getHolderList().length;
+    var positionCount = rows.length;
+
+    var icHome = '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>';
+    var icTrend = '<path d="M3 17l5-5 4 4 8-8"/><path d="M21 6h-6v6"/>';
+    var icArrowUp = '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>';
+    var icPercent = '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M19 5L5 19"/>';
+    var icStack = '<path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 3v6h6"/>';
+    var icUsers = '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M16 13.5c2.6.2 4.5 2 4.5 5"/>';
+
+    var gainTile = totalGain >= 0 ? 'tile-teal' : 'tile-coral';
+
+    document.getElementById('metric-grid').innerHTML =
+      metricTile('Total invested', fmtNPR(totalCost), 'tile-blue', icHome) +
+      metricTile('Current value', fmtNPR(totalValue), 'tile-violet', icStack) +
+      metricTile('Unrealized gain/loss', fmtNPR(totalGain), gainTile, icArrowUp) +
+      metricTile('Return', fmtPct(totalGainPct), gainTile, icPercent) +
+      metricTile('Positions', String(positionCount), 'tile-amber', icTrend) +
+      metricTile('Holder names', String(holderCount), 'tile-slate', icUsers);
+  }
+
+  function destroyChart(key) { if (charts[key]) { charts[key].destroy(); charts[key] = null; } }
+
+  function renderHolderChart() {
+    var rows = holdings.map(computeRow);
+    var byHolder = {};
+    rows.forEach(function(r) {
+      if (!byHolder[r.holder]) byHolder[r.holder] = { cost: 0, value: 0 };
+      byHolder[r.holder].cost += r.cost;
+      byHolder[r.holder].value += r.value;
+    });
+    var labels = Object.keys(byHolder);
+    var costData = labels.map(function(l){ return Math.round(byHolder[l].cost); });
+    var valueData = labels.map(function(l){ return Math.round(byHolder[l].value); });
+    destroyChart('holder');
+    var ctx = document.getElementById('holderChart');
+    if (!ctx) return;
+    if (labels.length === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); return; }
+    charts.holder = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: labels, datasets: [
+        { label: 'Invested', data: costData, backgroundColor: '#B7C3F7', borderRadius: 4 },
+        { label: 'Current value', data: valueData, backgroundColor: '#2D4FE0', borderRadius: 4 }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { ticks: { callback: function(v){ return 'Rs ' + (v/1000) + 'k'; }, font: { size: 11 } }, grid: { color: 'rgba(120,128,160,0.12)' } },
+          x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderSectorChart() {
+    var filterVal = getActiveFilterValue();
+    var rows = getFilteredRows(filterVal);
+    var bySector = {};
+    rows.forEach(function(r) { var s = r.sector || 'Others'; bySector[s] = (bySector[s]||0) + r.value; });
+    var labels = Object.keys(bySector);
+    var data = labels.map(function(l){ return Math.round(bySector[l]); });
+    var total = data.reduce(function(s,v){return s+v;},0);
+    destroyChart('sector');
+    var ctx = document.getElementById('sectorChart');
+    if (!ctx) return;
+    var legendEl = document.getElementById('sector-legend');
+    if (labels.length === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); if(legendEl) legendEl.innerHTML=''; return; }
+    var colors = labels.map(function(_, i){ return PALETTE[i % PALETTE.length]; });
+    charts.sector = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+    });
+    if (legendEl) legendEl.innerHTML = labels.map(function(l, i) {
+      var pct = total > 0 ? ((bySector[l]/total)*100).toFixed(0) : 0;
+      return '<span><span class="legend-swatch" style="background:' + colors[i] + ';"></span>' + escHtml(l) + ' ' + pct + '%</span>';
+    }).join('');
+  }
+
+  function renderTable(tbodyId, filterVal, sortMode) {
+    var rows = sortRows(getFilteredRows(filterVal), sortMode);
+    var body = document.getElementById(tbodyId);
+    if (!body) return;
+    if (rows.length === 0) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="10">No holdings yet. Click "Add holding" to start the ledger.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map(function(r) {
+      var gainClass = r.gain >= 0 ? 'pos' : 'neg';
+      return '<tr data-id="' + r.id + '">' +
+        '<td class="left sym-badge">' + escHtml(r.symbol) + '</td>' +
+        '<td class="left holder-tag">' + escHtml(r.holder) + '</td>' +
+        '<td class="left"><span class="sector-pill">' + escHtml(r.sector) + '</span></td>' +
+        '<td>' + r.qty.toLocaleString('en-IN') + '</td>' +
+        '<td>' + fmtNPR(r.buyPrice) + '</td>' +
+        '<td>' + fmtNPR(r.curPrice) + '</td>' +
+        '<td>' + fmtNPR(r.cost) + '</td>' +
+        '<td style="font-weight:700;">' + fmtNPR(r.value) + '</td>' +
+        '<td class="' + gainClass + '">' + fmtNPR(r.gain) + '</td>' +
+        '<td class="' + gainClass + '">' + fmtPct(r.gainPct) + '</td>' +
+        '</tr>';
+    }).join('');
+    Array.prototype.forEach.call(body.querySelectorAll('tr[data-id]'), function(tr) {
+      tr.addEventListener('click', function() { openHoldingModal(tr.getAttribute('data-id')); });
+    });
+  }
+
+  function renderDashboardView() {
+    renderMetrics();
+    renderHolderChart();
+    renderSectorChart();
+    var sortSel = document.getElementById('sort-select');
+    renderTable('table-body', getActiveFilterValue(), sortSel ? sortSel.value : 'value-desc');
+  }
+
+  /* ===================== Holdings full view ===================== */
+  function renderHoldingsView() {
+    renderTable('table-body-2', 'ALL', 'value-desc');
+  }
+
+  /* ===================== Analysis view ===================== */
+  function renderRiskMetrics() {
+    var filterVal2 = document.getElementById('holder-filter-2') ? document.getElementById('holder-filter-2').value : 'ALL';
+    var rows = getFilteredRows(filterVal2);
+    var totalValue = rows.reduce(function(s,r){ return s + r.value; }, 0);
+    var topHolding = rows.slice().sort(function(a,b){ return b.value - a.value; })[0];
+    var topPct = topHolding && totalValue > 0 ? (topHolding.value/totalValue)*100 : 0;
+
+    var bySector = {};
+    rows.forEach(function(r){ bySector[r.sector] = (bySector[r.sector]||0) + r.value; });
+    var topSector = Object.keys(bySector).sort(function(a,b){ return bySector[b]-bySector[a]; })[0];
+    var topSectorPct = topSector && totalValue > 0 ? (bySector[topSector]/totalValue)*100 : 0;
+
+    var winners = rows.filter(function(r){ return r.gain > 0; }).length;
+    var losers = rows.filter(function(r){ return r.gain < 0; }).length;
+    var realized = realizedGainTotal();
+
+    var icAlert = '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.6 18.1a1.8 1.8 0 0 0 1.6 2.6h15.6a1.8 1.8 0 0 0 1.6-2.6L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/>';
+    var icLayers = '<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>';
+    var icSplit = '<path d="M6 3v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"/><path d="M12 11v10"/><path d="M8 21h8"/>';
+    var icCash = '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>';
+
+    document.getElementById('risk-metric-grid').innerHTML =
+      metricTile('Largest position', (topHolding ? topHolding.symbol + ' &middot; ' : '') + topPct.toFixed(0) + '% of value', topPct > 35 ? 'tile-coral' : 'tile-blue', icAlert) +
+      metricTile('Top sector weight', (topSector || '—') + ' &middot; ' + topSectorPct.toFixed(0) + '%', topSectorPct > 50 ? 'tile-coral' : 'tile-violet', icLayers) +
+      metricTile('Winners / losers', winners + ' up &middot; ' + losers + ' down', 'tile-teal', icSplit) +
+      metricTile('Realized gain (sales)', fmtNPR(realized), realized >= 0 ? 'tile-teal' : 'tile-coral', icCash);
+  }
+
+  function renderGainLossChart() {
+    var filterVal2 = document.getElementById('holder-filter-2') ? document.getElementById('holder-filter-2').value : 'ALL';
+    var rows = getFilteredRows(filterVal2).slice().sort(function(a,b){ return b.gainPct - a.gainPct; });
+    var labels = rows.map(function(r){ return r.symbol + ' (' + r.holder.split(' ')[0] + ')'; });
+    var data = rows.map(function(r){ return Math.round(r.gainPct * 10) / 10; });
+    var colors = data.map(function(v){ return v >= 0 ? '#0E9F7E' : '#E5484D'; });
+    destroyChart('gainloss');
+    var ctx = document.getElementById('gainLossChart');
+    if (!ctx) return;
+    if (labels.length === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); return; }
+    charts.gainloss = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderRadius: 4 }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { callback: function(v){ return v + '%'; }, font: { size: 11 } }, grid: { color: 'rgba(120,128,160,0.12)' } },
+          y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderCostValueChart() {
+    var filterVal2 = document.getElementById('holder-filter-2') ? document.getElementById('holder-filter-2').value : 'ALL';
+    var rows = getFilteredRows(filterVal2);
+    destroyChart('costvalue');
+    var ctx = document.getElementById('costValueChart');
+    if (!ctx) return;
+    if (rows.length === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); return; }
+    var points = rows.map(function(r){ return { x: Math.round(r.cost), y: Math.round(r.value), label: r.symbol }; });
+    var maxVal = Math.max.apply(null, points.map(function(p){ return Math.max(p.x, p.y); })) * 1.15;
+    charts.costvalue = new Chart(ctx, {
+      type: 'scatter',
+      data: { datasets: [
+        { label: 'Holdings', data: points, backgroundColor: '#2D4FE0', pointRadius: 7, pointStyle: 'circle' },
+        { label: 'Break-even line', data: [{x:0,y:0},{x:maxVal,y:maxVal}], type: 'line', borderColor: '#C2C6DA', borderDash: [4,4], pointRadius: 0, borderWidth: 1.5 }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: 'Invested (NPR)', font: { size: 11 } }, ticks: { callback: function(v){return 'Rs '+(v/1000)+'k';}, font:{size:10} }, min: 0, max: maxVal },
+          y: { title: { display: true, text: 'Current value (NPR)', font: { size: 11 } }, ticks: { callback: function(v){return 'Rs '+(v/1000)+'k';}, font:{size:10} }, min: 0, max: maxVal }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function(c) {
+            var p = c.raw;
+            return p.label ? (p.label + ': invested Rs ' + p.x.toLocaleString('en-IN') + ', now Rs ' + p.y.toLocaleString('en-IN')) : 'Break-even';
+          }}}
+        }
+      }
+    });
+  }
+
+  function renderConcentrationChart() {
+    var filterVal2 = document.getElementById('holder-filter-2') ? document.getElementById('holder-filter-2').value : 'ALL';
+    var rows = getFilteredRows(filterVal2).slice().sort(function(a,b){ return b.value - a.value; });
+    var totalValue = rows.reduce(function(s,r){ return s + r.value; }, 0);
+    var labels = rows.map(function(r){ return r.symbol; });
+    var data = rows.map(function(r){ return totalValue > 0 ? Math.round((r.value/totalValue)*1000)/10 : 0; });
+    destroyChart('concentration');
+    var ctx = document.getElementById('concentrationChart');
+    if (!ctx) return;
+    if (labels.length === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); return; }
+    charts.concentration = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: '#7C5CFF', borderRadius: 4 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { ticks: { callback: function(v){ return v + '%'; }, font: { size: 11 } }, grid: { color: 'rgba(120,128,160,0.12)' } },
+          x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderRealizedChart() {
+    var realized = Math.max(realizedGainTotal(), 0);
+    var filterVal2 = document.getElementById('holder-filter-2') ? document.getElementById('holder-filter-2').value : 'ALL';
+    var unrealized = Math.max(getFilteredRows(filterVal2).reduce(function(s,r){ return s + r.gain; }, 0), 0);
+    var dividends = dividendTotal();
+    destroyChart('realized');
+    var ctx = document.getElementById('realizedChart');
+    if (!ctx) return;
+    var data = [realized, unrealized, dividends];
+    var labels = ['Realized gain (sales)', 'Unrealized gain (open)', 'Dividends received'];
+    var colors = ['#0E9F7E', '#2D4FE0', '#F5A524'];
+    if (data.reduce(function(s,v){return s+v;},0) === 0) { ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height); document.getElementById('realized-legend').innerHTML=''; return; }
+    charts.realized = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+    });
+    var total = data.reduce(function(s,v){return s+v;},0);
+    document.getElementById('realized-legend').innerHTML = labels.map(function(l, i) {
+      var pct = total > 0 ? ((data[i]/total)*100).toFixed(0) : 0;
+      return '<span><span class="legend-swatch" style="background:' + colors[i] + ';"></span>' + l + ' (' + fmtNPR(data[i]) + ')</span>';
+    }).join('');
+  }
+
+  function renderAnalysisView() {
+    renderRiskMetrics();
+    renderGainLossChart();
+    renderCostValueChart();
+    renderConcentrationChart();
+    renderRealizedChart();
+  }
+
+  /* ===================== Holder summary view ===================== */
+  function renderHolderSummary() {
+    var rows = holdings.map(computeRow);
+    var byHolder = {};
+    rows.forEach(function(r) {
+      if (!byHolder[r.holder]) byHolder[r.holder] = { cost:0, value:0, count:0, relationship: r.relationship };
+      byHolder[r.holder].cost += r.cost;
+      byHolder[r.holder].value += r.value;
+      byHolder[r.holder].count += 1;
+    });
+    var holders = Object.keys(byHolder).sort(function(a,b){ return byHolder[b].value - byHolder[a].value; });
+    var grid = document.getElementById('holder-summary-grid');
+    if (!grid) return;
+    if (holders.length === 0) { grid.innerHTML = '<p style="color:var(--ink-500); font-size:13px;">No holders yet.</p>'; return; }
+    grid.innerHTML = holders.map(function(h, i) {
+      var d = byHolder[h];
+      var gain = d.value - d.cost;
+      var gainPct = d.cost > 0 ? (gain/d.cost)*100 : 0;
+      var gainClass = gain >= 0 ? 'pos' : 'neg';
+      var initials = h.split(' ').map(function(p){return p[0];}).join('').slice(0,2).toUpperCase();
+      var color = AVATAR_COLORS[i % AVATAR_COLORS.length];
+      return '<div class="holder-card">' +
+        '<div class="holder-card-head">' +
+        '<div class="avatar" style="background:' + color + ';">' + escHtml(initials) + '</div>' +
+        '<div><p class="holder-name">' + escHtml(h) + '</p>' +
+        '<p class="holder-meta">' + escHtml(d.relationship || 'Self') + ' &middot; ' + d.count + ' position' + (d.count!==1?'s':'') + '</p></div>' +
+        '</div>' +
+        '<div class="holder-stat-row"><span class="lbl">Value</span><span>' + fmtNPR(d.value) + '</span></div>' +
+        '<div class="holder-stat-row"><span class="lbl">Gain/loss</span><span class="' + gainClass + '">' + fmtNPR(gain) + ' (' + fmtPct(gainPct) + ')</span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ===================== Transactions view ===================== */
+  function renderTxnMetrics() {
+    var buys = transactions.filter(function(t){ return t.type === 'Buy'; });
+    var sells = transactions.filter(function(t){ return t.type === 'Sell'; });
+    var totalBought = buys.reduce(function(s,t){ return s + (t.amount||0); }, 0);
+    var totalSold = sells.reduce(function(s,t){ return s + (t.amount||0); }, 0);
+    var realized = realizedGainTotal();
+    var dividends = dividendTotal();
+
+    var icBuy = '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>';
+    var icSell = '<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>';
+    var icCash = '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>';
+    var icGift = '<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 8h18v4H3z"/><path d="M12 8v13"/><path d="M12 8C12 5 9 3 7 4s-1 4 2 4"/><path d="M12 8c0-3 3-5 5-4s1 4-2 4"/>';
+
+    document.getElementById('txn-metric-grid').innerHTML =
+      metricTile('Total bought', fmtNPR(totalBought), 'tile-blue', icBuy) +
+      metricTile('Total sold', fmtNPR(totalSold), 'tile-violet', icSell) +
+      metricTile('Realized gain', fmtNPR(realized), realized >= 0 ? 'tile-teal' : 'tile-coral', icGift) +
+      metricTile('Dividends received', fmtNPR(dividends), 'tile-amber', icCash);
+  }
+
+  function renderTransactionsView() {
+    renderTxnMetrics();
+    var body = document.getElementById('txn-table-body');
+    var sorted = transactions.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    if (sorted.length === 0) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="8">No transactions logged yet. Click "Log transaction" to record a buy, sell, dividend, or bonus.</td></tr>';
+      return;
+    }
+    var typeColors = { Buy: 'pos-bg', Sell: 'neg-bg', Dividend: '', Bonus: '' };
+    body.innerHTML = sorted.map(function(t) {
+      var pillStyle = t.type === 'Buy' ? 'background:var(--teal-soft); color:var(--teal-dark);' :
+                       t.type === 'Sell' ? 'background:var(--coral-soft); color:var(--coral-dark);' :
+                       t.type === 'Dividend' ? 'background:var(--amber-soft); color:var(--amber-dark);' :
+                       'background:var(--violet-soft); color:var(--violet-dark);';
+      return '<tr data-id="' + t.id + '">' +
+        '<td class="left">' + escHtml(t.date || '—') + '</td>' +
+        '<td class="left"><span class="txn-type-pill" style="' + pillStyle + '">' + escHtml(t.type) + '</span></td>' +
+        '<td class="left sym-badge">' + escHtml(t.symbol) + '</td>' +
+        '<td class="left holder-tag">' + escHtml(t.holder) + '</td>' +
+        '<td>' + (t.qty ? t.qty.toLocaleString('en-IN') : '—') + '</td>' +
+        '<td>' + (t.price ? fmtNPR(t.price) : '—') + '</td>' +
+        '<td style="font-weight:700;">' + fmtNPR(t.amount) + '</td>' +
+        '<td class="left" style="font-family:var(--font-sans); color:var(--ink-500); font-size:12px;">' + escHtml(t.note || '') + '</td>' +
+        '</tr>';
+    }).join('');
+    Array.prototype.forEach.call(body.querySelectorAll('tr[data-id]'), function(tr) {
+      tr.addEventListener('click', function() { openTxnModal(tr.getAttribute('data-id')); });
+    });
+  }
+
+  /* ===================== Profile view ===================== */
+  function renderProfileView() {
+    var name = profile.fullname || 'Your name';
+    var initials = name.split(' ').filter(Boolean).map(function(p){return p[0];}).join('').slice(0,2).toUpperCase() || 'PP';
+    document.getElementById('profile-avatar').textContent = initials;
+    document.getElementById('profile-name').textContent = profile.fullname || 'Add your name';
+    document.getElementById('profile-role').textContent = profile.role || 'Designation not set';
+    document.getElementById('pv-mobile').textContent = profile.mobile || '—';
+    document.getElementById('pv-email').textContent = profile.email || '—';
+    document.getElementById('pv-pan').textContent = profile.pan || '—';
+
+    document.getElementById('pv-fullname').textContent = profile.fullname || '—';
+    document.getElementById('pv-address').textContent = profile.address || '—';
+    document.getElementById('pv-citizenship').textContent = profile.citizenship || '—';
+    document.getElementById('pv-pan2').textContent = profile.pan || '—';
+    document.getElementById('pv-mobile2').textContent = profile.mobile || '—';
+    document.getElementById('pv-email2').textContent = profile.email || '—';
+
+    document.getElementById('pv-boid').textContent = profile.boid || '—';
+    document.getElementById('pv-dp').textContent = profile.dp || '—';
+    document.getElementById('pv-broker').textContent = profile.broker || '—';
+    document.getElementById('pv-brokercode').textContent = profile.brokercode || '—';
+    document.getElementById('pv-meroshare').textContent = profile.meroshare || '—';
+    document.getElementById('pv-crn').textContent = profile.crn || '—';
+
+    document.getElementById('pv-bankname').textContent = profile.bankname || '—';
+    document.getElementById('pv-bankbranch').textContent = profile.bankbranch || '—';
+    document.getElementById('pv-bankacc').textContent = profile.bankacc || '—';
+    document.getElementById('pv-bankaccname').textContent = profile.bankaccname || '—';
+
+    document.getElementById('pv-notes').textContent = profile.notes || 'No notes added yet.';
+
+    var greeting = document.getElementById('dash-greeting');
+    if (greeting) greeting.textContent = profile.fullname ? ('Welcome back, ' + profile.fullname.split(' ')[0]) : 'Portfolio dashboard';
+  }
+
+  function openProfileModal() {
+    document.getElementById('p-fullname').value = profile.fullname || '';
+    document.getElementById('p-role').value = profile.role || '';
+    document.getElementById('p-address').value = profile.address || '';
+    document.getElementById('p-mobile').value = profile.mobile || '';
+    document.getElementById('p-email').value = profile.email || '';
+    document.getElementById('p-citizenship').value = profile.citizenship || '';
+    document.getElementById('p-pan').value = profile.pan || '';
+    document.getElementById('p-boid').value = profile.boid || '';
+    document.getElementById('p-dp').value = profile.dp || '';
+    document.getElementById('p-broker').value = profile.broker || '';
+    document.getElementById('p-brokercode').value = profile.brokercode || '';
+    document.getElementById('p-meroshare').value = profile.meroshare || '';
+    document.getElementById('p-crn').value = profile.crn || '';
+    document.getElementById('p-bankname').value = profile.bankname || '';
+    document.getElementById('p-bankbranch').value = profile.bankbranch || '';
+    document.getElementById('p-bankacc').value = profile.bankacc || '';
+    document.getElementById('p-bankaccname').value = profile.bankaccname || '';
+    document.getElementById('p-notes').value = profile.notes || '';
+    document.getElementById('profile-form-success').style.display = 'none';
+    document.getElementById('profile-modal-overlay').classList.add('open');
+  }
+  function closeProfileModal() { document.getElementById('profile-modal-overlay').classList.remove('open'); }
+
+  document.getElementById('edit-profile-btn').addEventListener('click', openProfileModal);
+  document.getElementById('profile-modal-close').addEventListener('click', closeProfileModal);
+  document.getElementById('profile-cancel-btn').addEventListener('click', closeProfileModal);
+  document.getElementById('profile-modal-overlay').addEventListener('click', function(e){ if (e.target.id === 'profile-modal-overlay') closeProfileModal(); });
+
+  document.getElementById('profile-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    profile = {
+      fullname: document.getElementById('p-fullname').value.trim(),
+      role: document.getElementById('p-role').value.trim(),
+      address: document.getElementById('p-address').value.trim(),
+      mobile: document.getElementById('p-mobile').value.trim(),
+      email: document.getElementById('p-email').value.trim(),
+      citizenship: document.getElementById('p-citizenship').value.trim(),
+      pan: document.getElementById('p-pan').value.trim(),
+      boid: document.getElementById('p-boid').value.trim(),
+      dp: document.getElementById('p-dp').value.trim(),
+      broker: document.getElementById('p-broker').value.trim(),
+      brokercode: document.getElementById('p-brokercode').value.trim(),
+      meroshare: document.getElementById('p-meroshare').value.trim(),
+      crn: document.getElementById('p-crn').value.trim(),
+      bankname: document.getElementById('p-bankname').value.trim(),
+      bankbranch: document.getElementById('p-bankbranch').value.trim(),
+      bankacc: document.getElementById('p-bankacc').value.trim(),
+      bankaccname: document.getElementById('p-bankaccname').value.trim(),
+      notes: document.getElementById('p-notes').value.trim()
+    };
+    saveProfile();
+    document.getElementById('profile-form-success').style.display = 'block';
+    renderProfileView();
+    setTimeout(closeProfileModal, 700);
+  });
+
+  /* ===================== Holding modal ===================== */
+  function openHoldingModal(id) {
+    var form = document.getElementById('holding-form');
+    form.reset();
+    document.getElementById('form-error').style.display = 'none';
+    if (id) {
+      var h = holdings.find(function(x){ return x.id === id; });
+      if (!h) return;
+      editingId = id;
+      document.getElementById('modal-title').textContent = 'Edit holding';
+      document.getElementById('f-holder').value = h.holder;
+      document.getElementById('f-relationship').value = h.relationship || 'Self';
+      document.getElementById('f-symbol').value = h.symbol;
+      document.getElementById('f-sector').value = h.sector;
+      document.getElementById('f-qty').value = h.qty;
+      document.getElementById('f-buyprice').value = h.buyPrice;
+      document.getElementById('f-curprice').value = h.curPrice;
+      document.getElementById('f-date').value = h.date || '';
+      document.getElementById('f-note').value = h.note || '';
+      document.getElementById('delete-btn').style.display = 'inline-block';
+    } else {
+      editingId = null;
+      document.getElementById('modal-title').textContent = 'Add holding';
+      document.getElementById('delete-btn').style.display = 'none';
+    }
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  function closeHoldingModal() { document.getElementById('modal-overlay').classList.remove('open'); editingId = null; }
+
+  document.getElementById('add-btn-dash').addEventListener('click', function(){ openHoldingModal(null); });
+  document.getElementById('add-btn-holdings').addEventListener('click', function(){ openHoldingModal(null); });
+  document.getElementById('modal-close').addEventListener('click', closeHoldingModal);
+  document.getElementById('cancel-btn').addEventListener('click', closeHoldingModal);
+  document.getElementById('modal-overlay').addEventListener('click', function(e) { if (e.target.id === 'modal-overlay') closeHoldingModal(); });
+
+  document.getElementById('delete-btn').addEventListener('click', function() {
+    if (!editingId) return;
+    if (!confirm('Delete this holding? This cannot be undone.')) return;
+    holdings = holdings.filter(function(h){ return h.id !== editingId; });
+    saveHoldings();
+    closeHoldingModal();
+    renderEverything();
+  });
+
+  document.getElementById('holding-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var holder = document.getElementById('f-holder').value.trim();
+    var relationship = document.getElementById('f-relationship').value;
+    var symbol = document.getElementById('f-symbol').value.trim().toUpperCase();
+    var sector = document.getElementById('f-sector').value;
+    var qty = parseFloat(document.getElementById('f-qty').value);
+    var buyPrice = parseFloat(document.getElementById('f-buyprice').value);
+    var curPrice = parseFloat(document.getElementById('f-curprice').value);
+    var date = document.getElementById('f-date').value;
+    var note = document.getElementById('f-note').value.trim();
+
+    var errEl = document.getElementById('form-error');
+    if (!holder || !symbol || isNaN(qty) || qty <= 0 || isNaN(buyPrice) || buyPrice < 0 || isNaN(curPrice) || curPrice < 0) {
+      errEl.textContent = 'Please fill in holder, symbol, quantity, and both prices with valid positive numbers.';
+      errEl.style.display = 'block';
+      return;
+    }
+    var record = { id: editingId || uid('h'), holder: holder, relationship: relationship, symbol: symbol, sector: sector, qty: qty, buyPrice: buyPrice, curPrice: curPrice, date: date, note: note };
+    if (editingId) holdings = holdings.map(function(h){ return h.id === editingId ? record : h; });
+    else holdings.push(record);
+    saveHoldings();
+    closeHoldingModal();
+    renderEverything();
+  });
+
+  /* ===================== Transaction modal ===================== */
+  function updateTxnPriceLabel() {
+    var type = document.getElementById('t-type').value;
+    var label = document.getElementById('t-price-label');
+    var qtyField = document.getElementById('t-qty');
+    if (type === 'Dividend') { label.textContent = 'Per-unit dividend (optional)'; qtyField.placeholder = 'Optional'; }
+    else if (type === 'Bonus') { label.textContent = 'Price per unit (optional)'; qtyField.placeholder = 'Bonus units received'; }
+    else { label.textContent = 'Price per unit (NPR)'; qtyField.placeholder = '50'; }
+  }
+  document.getElementById('t-type').addEventListener('change', updateTxnPriceLabel);
+
+  function openTxnModal(id) {
+    var form = document.getElementById('txn-form');
+    form.reset();
+    document.getElementById('txn-form-error').style.display = 'none';
+    document.getElementById('t-date').value = todayISO();
+    if (id) {
+      var t = transactions.find(function(x){ return x.id === id; });
+      if (!t) return;
+      editingTxnId = id;
+      document.getElementById('t-type').value = t.type;
+      document.getElementById('t-holder').value = t.holder;
+      document.getElementById('t-symbol').value = t.symbol;
+      document.getElementById('t-qty').value = t.qty || '';
+      document.getElementById('t-price').value = t.price || '';
+      document.getElementById('t-date').value = t.date || '';
+      document.getElementById('t-amount').value = t.amount || '';
+      document.getElementById('t-note').value = t.note || '';
+      document.getElementById('txn-delete-btn').style.display = 'inline-block';
+    } else {
+      editingTxnId = null;
+      document.getElementById('txn-delete-btn').style.display = 'none';
+    }
+    updateTxnPriceLabel();
+    document.getElementById('txn-modal-overlay').classList.add('open');
+  }
+  function closeTxnModal() { document.getElementById('txn-modal-overlay').classList.remove('open'); editingTxnId = null; }
+
+  document.getElementById('add-txn-btn').addEventListener('click', function(){ openTxnModal(null); });
+  document.getElementById('txn-modal-close').addEventListener('click', closeTxnModal);
+  document.getElementById('txn-cancel-btn').addEventListener('click', closeTxnModal);
+  document.getElementById('txn-modal-overlay').addEventListener('click', function(e) { if (e.target.id === 'txn-modal-overlay') closeTxnModal(); });
+
+  document.getElementById('txn-delete-btn').addEventListener('click', function() {
+    if (!editingTxnId) return;
+    if (!confirm('Delete this transaction record?')) return;
+    transactions = transactions.filter(function(t){ return t.id !== editingTxnId; });
+    saveTxns();
+    closeTxnModal();
+    renderTransactionsView();
+  });
+
+  document.getElementById('txn-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var type = document.getElementById('t-type').value;
+    var holder = document.getElementById('t-holder').value.trim();
+    var symbol = document.getElementById('t-symbol').value.trim().toUpperCase();
+    var qty = parseFloat(document.getElementById('t-qty').value) || 0;
+    var price = parseFloat(document.getElementById('t-price').value) || 0;
+    var date = document.getElementById('t-date').value;
+    var note = document.getElementById('t-note').value.trim();
+    var amountOverride = document.getElementById('t-amount').value;
+    var amount = amountOverride !== '' ? parseFloat(amountOverride) : (qty * price);
+
+    var errEl = document.getElementById('txn-form-error');
+    if (!holder || !symbol) {
+      errEl.textContent = 'Please provide both holder name and symbol.';
+      errEl.style.display = 'block';
+      return;
+    }
+    var record = { id: editingTxnId || uid('t'), type: type, holder: holder, symbol: symbol, qty: qty, price: price, date: date, note: note, amount: amount };
+    if (editingTxnId) transactions = transactions.map(function(t){ return t.id === editingTxnId ? record : t; });
+    else transactions.push(record);
+    saveTxns();
+    closeTxnModal();
+    renderTransactionsView();
+    renderHolderFilters();
+  });
+
+  /* ===================== CSV export / import ===================== */
+  function downloadCSV(filename, csvText) {
+    var blob = new Blob([csvText], { type: 'text/csv' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  function toCSVHoldings() {
+    var headers = ['holder','relationship','symbol','sector','qty','buyPrice','curPrice','date','note'];
+    var lines = [headers.join(',')];
+    holdings.forEach(function(h) {
+      var row = headers.map(function(k) {
+        var v = h[k] === undefined || h[k] === null ? '' : String(h[k]);
+        if (v.indexOf(',') > -1 || v.indexOf('"') > -1) v = '"' + v.replace(/"/g,'""') + '"';
+        return v;
+      });
+      lines.push(row.join(','));
+    });
+    return lines.join('\n');
+  }
+  function toCSVTxns() {
+    var headers = ['date','type','symbol','holder','qty','price','amount','note'];
+    var lines = [headers.join(',')];
+    transactions.forEach(function(t) {
+      var row = headers.map(function(k) {
+        var v = t[k] === undefined || t[k] === null ? '' : String(t[k]);
+        if (v.indexOf(',') > -1 || v.indexOf('"') > -1) v = '"' + v.replace(/"/g,'""') + '"';
+        return v;
+      });
+      lines.push(row.join(','));
+    });
+    return lines.join('\n');
+  }
+  function parseCSVHoldings(text) {
+    var lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length; });
+    if (lines.length < 2) return [];
+    var headers = lines[0].split(',').map(function(h){ return h.trim(); });
+    var out = [];
+    for (var i = 1; i < lines.length; i++) {
+      var vals = lines[i].match(/(".*?"|[^,]+)(?=,|$)/g) || [];
+      var obj = {};
+      headers.forEach(function(h, idx) {
+        var v = (vals[idx] || '').trim();
+        if (v.charAt(0) === '"' && v.charAt(v.length-1) === '"') v = v.slice(1,-1).replace(/""/g,'"');
+        obj[h] = v;
+      });
+      if (!obj.holder || !obj.symbol) continue;
+      out.push({
+        id: uid('h'), holder: obj.holder, relationship: obj.relationship || 'Self',
+        symbol: obj.symbol.toUpperCase(), sector: obj.sector || 'Others',
+        qty: parseFloat(obj.qty) || 0, buyPrice: parseFloat(obj.buyPrice) || 0,
+        curPrice: parseFloat(obj.curPrice) || 0, date: obj.date || '', note: obj.note || ''
+      });
+    }
+    return out;
+  }
+
+  document.getElementById('export-holdings-btn').addEventListener('click', function() {
+    downloadCSV('portfolio_holdings_' + todayISO() + '.csv', toCSVHoldings());
+  });
+  document.getElementById('export-txn-btn').addEventListener('click', function() {
+    downloadCSV('portfolio_transactions_' + todayISO() + '.csv', toCSVTxns());
+  });
+  document.getElementById('import-btn').addEventListener('click', function() {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var imported = parseCSVHoldings(ev.target.result);
+      if (imported.length === 0) { alert('No valid rows found in that CSV.'); return; }
+      if (confirm('Import ' + imported.length + ' holding(s)? They will be added to your existing list.')) {
+        holdings = holdings.concat(imported);
+        saveHoldings();
+        renderEverything();
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ===================== Wiring: filters / sorts ===================== */
+  document.getElementById('holder-filter').addEventListener('change', renderDashboardView);
+  document.getElementById('holder-filter-2').addEventListener('change', renderAnalysisView);
+  document.getElementById('sort-select').addEventListener('change', renderDashboardView);
+
+  /* ===================== Render everything ===================== */
+  function renderEverything() {
+    renderHolderFilters();
+    renderDashboardView();
+    var activeView = document.querySelector('.nav-item.active');
+    var current = activeView ? activeView.getAttribute('data-view') : 'dashboard';
+    if (current === 'analysis') renderAnalysisView();
+    if (current === 'holdings') renderHoldingsView();
+    if (current === 'transactions') renderTransactionsView();
+    if (current === 'holders') renderHolderSummary();
+    if (current === 'profile') renderProfileView();
+  }
+
+  /* ===================== Init ===================== */
+  loadAll();
+  renderHolderFilters();
+  renderDashboardView();
+  renderProfileView();
+})();
+
+</script>
+</body>
+</html>
